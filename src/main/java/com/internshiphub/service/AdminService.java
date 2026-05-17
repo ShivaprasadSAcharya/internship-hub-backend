@@ -4,6 +4,7 @@ import com.internshiphub.dto.RequestDtos.StudentApprovalRequest;
 import com.internshiphub.entity.StudentProfile;
 import com.internshiphub.enums.LeaveStatus;
 import com.internshiphub.enums.StudentStatus;
+import com.internshiphub.enums.AppRole;
 import com.internshiphub.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,7 +49,8 @@ public class AdminService {
     }
 
     public List<StudentProfile> getPendingStudents() {
-        return studentProfileRepo.findByStatus(StudentStatus.pending);
+        // Return only profiles with status 'pending' and whose user has AppRole.student
+        return studentProfileRepo.findByStatusAndRole(StudentStatus.pending, AppRole.student);
     }
 
     public List<StudentProfile> getAllStudents() {

@@ -3,11 +3,16 @@ package com.internshiphub.entity;
 import com.internshiphub.enums.AppRole;
 import jakarta.persistence.*;
 import lombok.*;
+
 import java.util.UUID;
 
 @Entity
 @Table(name = "user_roles")
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class UserRole {
 
     @Id
@@ -19,6 +24,6 @@ public class UserRole {
     private UUID userId;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "role", nullable = false, columnDefinition = "app_role")
+    @Column(name = "role", nullable = false)
     private AppRole role;
 }

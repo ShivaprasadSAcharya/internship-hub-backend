@@ -1,5 +1,8 @@
 package com.internshiphub.entity;
-
+import com.internshiphub.converter.InternshipRoleConverter;
+import com.internshiphub.converter.SkillLevelConverter;
+import com.internshiphub.converter.StudentStatusConverter;
+import jakarta.persistence.Convert;
 import com.internshiphub.enums.InternshipRole;
 import com.internshiphub.enums.SkillLevel;
 import com.internshiphub.enums.StudentStatus;
@@ -33,16 +36,16 @@ public class StudentProfile {
     @Column(name = "branch")
     private String branch;
 
-    @Column(name = "internship_role", columnDefinition = "internship_role")
     @Enumerated(EnumType.STRING)
+    @Column(name = "internship_role")
     private InternshipRole internshipRole;
 
-    @Column(name = "skill_level", columnDefinition = "skill_level")
     @Enumerated(EnumType.STRING)
+    @Column(name = "skill_level")
     private SkillLevel skillLevel;
 
-    @Column(name = "status", columnDefinition = "student_status")
     @Enumerated(EnumType.STRING)
+    @Column(name = "status")
     private StudentStatus status;
 
     @Column(name = "batch_id")

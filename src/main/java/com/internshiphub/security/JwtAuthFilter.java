@@ -25,30 +25,66 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain filterChain
+    ) throws ServletException, IOException {
+
+        String path = request.getServletPath();
+
+        // Skip Swagger/OpenAPI endpoints
+        if (
+                path.startsWith("/swagger-ui") ||
+                        path.startsWith("/v3/api-docs") ||
+                        path.equals("/swagger-ui.html") ||
+                        path.startsWith("/webjars")
+        ) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        // Allow preflight CORS requests through without authentication
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         String token = extractToken(request);
 
         if (token != null && jwtUtil.validateToken(token)) {
+
             String userId = jwtUtil.extractUserId(token);
             String role = jwtUtil.extractRole(token);
 
-            var authority = new SimpleGrantedAuthority("ROLE_" + role.toUpperCase());
-            var auth = new UsernamePasswordAuthenticationToken(
-                    UUID.fromString(userId), null, List.of(authority)
-            );
-            SecurityContextHolder.getContext().setAuthentication(auth);
+            var authority =
+                    new SimpleGrantedAuthority("ROLE_" + role.toUpperCase());
+
+            var auth =
+                    new UsernamePasswordAuthenticationToken(
+                            UUID.fromString(userId),
+                            null,
+                            List.of(authority)
+                    );
+
+            SecurityContextHolder
+                    .getContext()
+                    .setAuthentication(auth);
         }
 
         filterChain.doFilter(request, response);
     }
 
     private String extractToken(HttpServletRequest request) {
+
         String header = request.getHeader("Authorization");
-        if (StringUtils.hasText(header) && header.startsWith("Bearer ")) {
+
+        if (StringUtils.hasText(header)
+                && header.startsWith("Bearer ")) {
+
             return header.substring(7);
         }
+
         return null;
     }
 }
